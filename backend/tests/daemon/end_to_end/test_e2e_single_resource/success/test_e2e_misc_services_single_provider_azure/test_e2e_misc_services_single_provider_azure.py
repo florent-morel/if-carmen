@@ -68,7 +68,7 @@ def test_e2e_misc_services_single_provider_azure(tmp_path):
     # -------------------------------------------------------------------------
     run = run_daemon(Path(__file__), tmp_path)
     run.validate_if_inputs(
-        "misc_services",
+        ResourceType.MISC_SERVICES.value,
         expected_common_inputs={
             "energy-cost-ratio": 0.1175,
             "embodied-cost-ratio": 27.5,

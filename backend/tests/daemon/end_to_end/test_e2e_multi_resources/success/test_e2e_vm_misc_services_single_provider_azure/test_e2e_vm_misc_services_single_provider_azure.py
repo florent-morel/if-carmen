@@ -77,11 +77,11 @@ def test_e2e_vm_misc_services_single_provider_azure(tmp_path):
     # 1 VM + 3 Misc Services resources
     assert len(output_rows) == 4
     run.validate_if_inputs(
-        stage="vm",
+        stage=ResourceType.VIRTUAL_MACHINE.value,
         expected_inputs_by_id={"Test_ID_VM_01": {"vcpus-total": 52.0, "vcpus-allocated": 1.0}},
     )
     run.validate_if_inputs(
-        stage="misc_services",
+        stage=ResourceType.MISC_SERVICES.value,
         expected_common_inputs={
             "energy-cost-ratio": 0.007244,
             "embodied-cost-ratio": 17.051808,

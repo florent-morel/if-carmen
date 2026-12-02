@@ -82,7 +82,7 @@ def test_e2e_vm_single_provider_azure(tmp_path):
     run = run_daemon(Path(__file__), tmp_path)
 
     run.validate_if_inputs(
-        "vm",
+        ResourceType.VIRTUAL_MACHINE.value,
         expected_inputs_by_id={
             "Test_ID_VM_01": {
                 "vcpus-total": 52.0,
