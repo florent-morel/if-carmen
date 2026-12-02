@@ -13,6 +13,7 @@ import yaml
 from jinja2 import Template, exceptions
 from backend.src.schemas.application import Application
 from backend.src.schemas.pod import Pod
+from backend.src.schemas.resource import ResourceType
 from backend.src.services.carbon_service.impact_framework.service.if_service import (
     IFService,
 )
@@ -24,6 +25,25 @@ from backend.src.common.carmen_exception import CarmenException
 from backend.src.common.constants import DAILY_SECONDS
 
 logger = logging.getLogger(__name__)
+
+
+class _AppLikeIFService(IFService):
+    """Test service with no ResourceType, like IFAppService."""
+
+    TEMPLATE_FILENAME = "app_template.yml.j2"
+    PIPELINE_FILENAME = "app_pipeline.yml"
+
+
+class _VMIFService(IFService):
+    TEMPLATE_FILENAME = "infrastructure_template.yml.j2"
+    PIPELINE_FILENAME = "infrastructure_pipeline.yml"
+    RESOURCE_TYPE = ResourceType.VIRTUAL_MACHINE
+
+
+class _StorageIFService(IFService):
+    TEMPLATE_FILENAME = "storage_template.yml.j2"
+    PIPELINE_FILENAME = "storage_pipeline.yml"
+    RESOURCE_TYPE = ResourceType.STORAGE
 
 
 class TestIFService(unittest.TestCase):
@@ -43,11 +63,14 @@ class TestIFService(unittest.TestCase):
             {"hardware_models": {}},  # Return for config.yml
         ]
 
-        service = IFService(
-            "app_template.yml.j2", "app_pipeline.yml", "aggregation", "duration"
-        )
+        service = _AppLikeIFService("aggregation", "duration")
 
         self.assertEqual(mock_read_file.call_count, 2)
+        read_paths = [call.args[0] for call in mock_read_file.call_args_list]
+        self.assertTrue(read_paths[0].endswith("app_template.yml.j2"))
+        self.assertTrue(read_paths[1].endswith("app_pipeline.yml"))
+        # Without a ResourceType, the artifact dir falls back to the class name
+        self.assertEqual(Path(service.INFILE_PATH).parent.name, "_AppLikeIFService")
 
         self.assertIn("aggregation_type", service.data)
         self.assertEqual(service.data["aggregation_type"], "aggregation")
@@ -74,11 +97,11 @@ class TestIFService(unittest.TestCase):
                 tmp_dir,
             ):
                 os.environ.pop("CARMEN_IF_ARTIFACT_DIR", None)
-                service = IFService(
-                    "vm_template.yml.j2", "infrastructure_pipeline.yml", "sum", 3600
-                )
+                service = _VMIFService("sum", 3600)
 
-                expected_stage_dir = Path(tmp_dir) / "run123" / "vm"
+                expected_stage_dir = (
+                    Path(tmp_dir) / "run123" / ResourceType.VIRTUAL_MACHINE.value
+                )
                 self.assertTrue(expected_stage_dir.is_dir())
                 self.assertEqual(service.INFILE_PATH, str(expected_stage_dir / "if_input"))
                 self.assertEqual(service.OUTFILE_PATH, str(expected_stage_dir / "if_output"))
@@ -103,18 +126,15 @@ class TestIFService(unittest.TestCase):
                 "backend.src.services.carbon_service.impact_framework.service.if_service.config.impact_framework.generated_dir",
                 cfg_dir,
             ):
-                service = IFService(
-                    "app_template.yml.j2", "app_pipeline.yml", "sum", 3600
+                service = _StorageIFService("sum", 3600)
+
+                expected_resource_dir = (
+                    Path(env_dir) / "impact_framework/generated" / ResourceType.STORAGE.value
                 )
+                self.assertTrue(expected_resource_dir.is_dir())
 
-                expected_stage_dir = Path(env_dir) / "impact_framework/generated"
-                logger.error("eho: %s", env_dir)
-                logger.error("eho2: %s", expected_stage_dir)
-                self.assertTrue(expected_stage_dir.is_dir())
-                logger.error("eho3: %s", service.INFILE_PATH)
-
-                self.assertEqual(service.INFILE_PATH, str(expected_stage_dir / "if_input"))
-                self.assertEqual(service.OUTFILE_PATH, str(expected_stage_dir / "if_output"))
+                self.assertEqual(service.INFILE_PATH, str(expected_resource_dir / "if_input"))
+                self.assertEqual(service.OUTFILE_PATH, str(expected_resource_dir / "if_output"))
 
     @patch.object(IFService, "__init__", lambda self, *args, **kwargs: None)
     @patch("builtins.open", new_callable=MagicMock)

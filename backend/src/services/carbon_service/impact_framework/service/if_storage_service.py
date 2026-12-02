@@ -10,6 +10,7 @@ from backend.src.core.yaml_config_loader import config
 from backend.src.services.carbon_service.impact_framework.service.if_service import (
     IFService,
 )
+from backend.src.schemas.resource import ResourceType
 from backend.src.schemas.storage_resource import StorageResource
 from backend.src.services.carbon_service.impact_framework.models.power.p_storage import (
     PStorage,
@@ -33,10 +34,12 @@ class IFStorageService(IFService):
     Uses StorageP, StorageE and StorageM models.
     """
 
+    TEMPLATE_FILENAME = "storage_template.yml.j2"
+    PIPELINE_FILENAME = "storage_pipeline.yml"
+    RESOURCE_TYPE = ResourceType.STORAGE
+
     def __init__(self, duration):
-        super().__init__(
-            "storage_template.yml.j2", "storage_pipeline.yml", "horizontal", duration
-        )
+        super().__init__("horizontal", duration)
 
     def run_engine(
         self, storage_resources: list[StorageResource]

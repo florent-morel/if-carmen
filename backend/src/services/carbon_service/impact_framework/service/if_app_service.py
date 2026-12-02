@@ -30,8 +30,11 @@ class IFAppService(IFService):
     carbon and energy metrics for applications using IF models
     """
 
+    TEMPLATE_FILENAME = "app_template.yml.j2"
+    PIPELINE_FILENAME = "app_pipeline.yml"
+
     def __init__(self, duration):
-        super().__init__("app_template.yml.j2", "app_pipeline.yml", "both", duration)
+        super().__init__("both", duration)
 
     async def run_engine(
         self,

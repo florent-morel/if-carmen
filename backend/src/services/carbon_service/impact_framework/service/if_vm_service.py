@@ -26,6 +26,7 @@ from backend.src.services.carbon_service.impact_framework.models.carbon.m_vm_sto
 from backend.src.services.carbon_service.impact_framework.models.carbon.sci_m import (
     SciM,
 )
+from backend.src.schemas.resource import ResourceType
 from backend.src.schemas.virtual_machine import VirtualMachine
 from backend.src.services.carbon_service.impact_framework.models.power.p_cpu import PCpu
 from backend.src.services.carbon_service.impact_framework.service.if_service import (
@@ -41,13 +42,12 @@ class IFVMService(IFService, ABC):
     carbon and energy metrics at infrastructure level using IF models.
     """
 
+    TEMPLATE_FILENAME = "infrastructure_template.yml.j2"
+    PIPELINE_FILENAME = "infrastructure_pipeline.yml"
+    RESOURCE_TYPE = ResourceType.VIRTUAL_MACHINE
+
     def __init__(self, duration):
-        super().__init__(
-            "infrastructure_template.yml.j2",
-            "infrastructure_pipeline.yml",
-            "horizontal",
-            duration,
-        )
+        super().__init__("horizontal", duration)
 
     def run_engine(self, vms: list[VirtualMachine]) -> list[VirtualMachine]:
         """

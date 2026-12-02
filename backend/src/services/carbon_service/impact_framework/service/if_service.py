@@ -19,7 +19,7 @@ from backend.src.common.carmen_exception import CarmenException
 from backend.src.common.errors import ErrorCode
 from backend.src.core.yaml_config_loader import config
 from backend.src.schemas.pod import Pod
-from backend.src.schemas.resource import Resource
+from backend.src.schemas.resource import Resource, ResourceType
 from backend.src.schemas.compute_resource import ComputeResource
 from backend.src.services.carbon_service.impact_framework.models.carbon.sci_e_pue import (
     SciEPue,
@@ -68,10 +68,19 @@ class IFService(ABC, CarbonService):
     """
 
     FILE_EXTENSION = ".yaml"
+    TEMPLATE_FILENAME: str
+    PIPELINE_FILENAME: str
+    # None for services whose resources are not a ResourceType (e.g. apps)
+    RESOURCE_TYPE: ResourceType | None = None
 
-    def __init__(
-        self, template_filename, pipeline_filename, aggregation_type, duration
-    ):
+    @property
+    def artifact_subdir(self) -> str:
+        """Name of the per-service directory holding the IF input/output artifacts."""
+        if self.RESOURCE_TYPE is not None:
+            return self.RESOURCE_TYPE.value
+        return type(self).__name__
+
+    def __init__(self, aggregation_type, duration):
         env_artifact_dir = os.environ.get("CARMEN_IF_ARTIFACT_DIR")
         if env_artifact_dir:
             artifact_dir = Path(env_artifact_dir)
@@ -85,16 +94,15 @@ class IFService(ABC, CarbonService):
                 else Path(IF_FILES_DIR) / "generated"
             )
             artifact_dir = base_dir / _RUN_ID
-        stage = pipeline_filename.removesuffix("_pipeline.yml")
-        if stage == "infrastructure":
-            stage = "vm"
-        stage_dir = artifact_dir / stage
-        stage_dir.mkdir(parents=True, exist_ok=True)
-        self.INFILE_PATH = str(stage_dir / "if_input")
-        self.OUTFILE_PATH = str(stage_dir / "if_output")
-        self.template = read_file(os.path.join(IF_FILES_DIR, "templates", template_filename))
+        resource_dir = artifact_dir / self.artifact_subdir
+        resource_dir.mkdir(parents=True, exist_ok=True)
+        self.INFILE_PATH = str(resource_dir / "if_input")
+        self.OUTFILE_PATH = str(resource_dir / "if_output")
+        self.template = read_file(
+            os.path.join(IF_FILES_DIR, "templates", self.TEMPLATE_FILENAME)
+        )
         self.data = read_file(
-            os.path.join(IF_FILES_DIR, "templates", pipeline_filename)
+            os.path.join(IF_FILES_DIR, "templates", self.PIPELINE_FILENAME)
         )  # named as data even though it reads the pipeline.yml, since it will be filled with input.yaml data for IF
         self.data["aggregation_type"] = aggregation_type
         self.data["duration"] = duration

@@ -136,6 +136,7 @@ def validate_output(row_by_id, expected_result_by_id):
 
 def run_daemon(test_path: Path, tmp_path: Path) -> DaemonRun:
     import csv
+    import shutil
     import subprocess
     import sys
     test_data_folder = test_path.parent / "test_data"
@@ -146,6 +147,8 @@ def run_daemon(test_path: Path, tmp_path: Path) -> DaemonRun:
     # Ensure deterministic assertion by removing previous report artifacts.
     for old_report in output_dir.glob("CO2_*.csv"):
         old_report.unlink()
+    # Same for IF artifacts: validate_if_inputs must not read outputs of earlier runs.
+    shutil.rmtree(if_artifact_dir, ignore_errors=True)
 
     main_config_path = test_data_folder / "config" / "config.yaml"
 

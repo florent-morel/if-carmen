@@ -7,7 +7,7 @@ from typing import List
 
 from backend.src.core.yaml_config_loader import config
 from backend.src.common.constants import DAILY_SECONDS
-from backend.src.schemas.resource import Resource
+from backend.src.schemas.resource import Resource, ResourceType
 from backend.src.schemas.misc_services_resource import MiscServicesResource
 from backend.src.services.carbon_service.impact_framework.models.carbon.misc_services import (
     MiscServicesModel,
@@ -27,13 +27,12 @@ class IFMiscServicesService(IFService):
     Specialized Impact Framework service for Misc Services model
     """
 
+    TEMPLATE_FILENAME = "misc_services_template.yml.j2"
+    PIPELINE_FILENAME = "misc_services_pipeline.yml"
+    RESOURCE_TYPE = ResourceType.MISC_SERVICES
+
     def __init__(self, duration):
-        super().__init__(
-            "misc_services_template.yml.j2",
-            "misc_services_pipeline.yml",
-            "horizontal",
-            duration,
-        )
+        super().__init__("horizontal", duration)
 
     def run_engine(
         self,

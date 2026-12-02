@@ -59,7 +59,7 @@ def test_e2e_storage_misc_services_single_provider_azure(tmp_path):
 
     run = run_daemon(Path(__file__), tmp_path)
     run.validate_if_inputs(
-        "storage",
+        ResourceType.STORAGE.value,
         expected_inputs_by_id={
             "Test_ID_Storage_01": {"storage/requested": 96.0},
             "Test_ID_Storage_02": {"storage/requested": 3072.0},
@@ -69,7 +69,7 @@ def test_e2e_storage_misc_services_single_provider_azure(tmp_path):
         },
     )
     run.validate_if_inputs(
-        "misc_services",
+        ResourceType.MISC_SERVICES.value,
         expected_common_inputs={
             "energy-cost-ratio": 0.113961,
             "embodied-cost-ratio": 16.802854,
