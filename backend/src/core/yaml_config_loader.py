@@ -89,8 +89,29 @@ class SourceConfig(BaseSettings):
     input_path: str | None = None
 
 
+
 class OutputConfig(BaseSettings):
+    """
+    output/
+    └── 2026-11-30T23-59-59/            # <YYYY-MM-DDTHH-MM-SS>, sorted by start time
+        ├── run_stats.json              # status, start/end time, version, config and input files, totals, errors
+        ├── carmen_2026-11-30T23-59-59.log # complete log of the run, format: %Y-%m-%dT%Hh-%M-%S
+        ├── config/                     # copy of the configuration used, secrets redacted
+        ├── impact_framework/
+        │   └── VirtualMachine/         # one folder per resource type
+        │       ├── if_input0.yaml      # IF manifest, one per chunk
+        │       ├── if_output0.yaml     # IF output
+        │       └── if_run0.log         # if-run console output
+        └── report/
+            └── CO2_YYYY-MM-DD.csv
+    Configuration for the Carbon Engine daemon output.
+
+    """
     output_path: str | None = None
+    output_run_dir_template: str | None = None
+    run_stats_filename: str | None = None # TODO vNext: implement.
+    run_logs_filename: str | None = None
+    run_config_dirname: str | None = None
     output_file_name: str | None = None
 
 
