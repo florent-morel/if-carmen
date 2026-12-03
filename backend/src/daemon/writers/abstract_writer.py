@@ -7,7 +7,7 @@ from typing import Any, Iterable
 
 from backend.src.common.errors import ErrorCode
 from backend.src.common.carmen_exception import CarmenException
-from backend.src.core.yaml_config_loader import DaemonConfig
+from backend.src.core.app_context import DaemonConfig
 from backend.src.schemas.resource import Resource
 from backend.src.daemon.carbon_daemon_result import ResourceTypeResult
 from backend.src.core.settings import ReportConfig

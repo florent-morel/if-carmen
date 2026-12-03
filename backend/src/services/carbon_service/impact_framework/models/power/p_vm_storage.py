@@ -13,7 +13,7 @@ from backend.src.services.carbon_service.impact_framework.models.model_utilities
 from backend.src.core.settings.providers.abstract_provider_config import (
     AbstractProviderConfig,
 )
-from backend.src.core.yaml_config_loader import config
+from backend.src.core.yaml_config_loader import app_config
 
 
 class PVmStorage(ModelUtilities):
@@ -30,8 +30,8 @@ class PVmStorage(ModelUtilities):
         self.provider_config = provider_config
 
         global_ratios = (
-            config.carbon_values_config.storage_electricity_ratios or {}
-            if config.carbon_values_config
+            app_config.carbon_values_config.storage_electricity_ratios or {}
+            if app_config.carbon_values_config
             else {}
         )
         provider_ratios = (

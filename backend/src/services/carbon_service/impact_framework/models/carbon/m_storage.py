@@ -13,7 +13,7 @@ from backend.src.services.carbon_service.impact_framework.models.model_utilities
 from backend.src.core.settings.providers.abstract_provider_config import (
     AbstractProviderConfig,
 )
-from backend.src.core.yaml_config_loader import config
+from backend.src.core.yaml_config_loader import app_config
 
 from backend.src.common.constants import (
     IF_INPUT_INPUT_PARAMETERS,
@@ -60,8 +60,8 @@ class MStorage(ModelUtilities):
         Coefficients are read from carbon_values.yaml (config.carbon_values_config).
         """
         embodied_dict = (
-            config.carbon_values_config.storage_embodied or {}
-            if config.carbon_values_config
+            app_config.carbon_values_config.storage_embodied or {}
+            if app_config.carbon_values_config
             else {}
         )
         storage_type = storage_resource.storage_type.lower()

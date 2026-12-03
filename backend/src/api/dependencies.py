@@ -4,7 +4,7 @@ Dependencies of the app, currently, auth_strategies to Argos
 
 import os
 from backend.src.crud.crud_thanos_app import CrudThanosApp
-from backend.src.core.yaml_config_loader import config
+from backend.src.core.yaml_config_loader import app_config
 from backend.src.crud.auth_strategies.aad_auth import AAD
 from backend.src.crud.auth_strategies.none_auth import NoAuth
 
@@ -16,7 +16,7 @@ def get_app_dao() -> CrudThanosApp | None:
     Returns:
         CrudThanosApp: An instance of CrudApp representing the data access object.
     """
-    api_config = config.carmen_api
+    api_config = app_config.carmen_api
     if not api_config:
         return
     # Use NoAuth during testing to avoid real HTTP requests to Azure AD

@@ -15,7 +15,7 @@ from abc import ABC, abstractmethod
 from backend.src.daemon.carbon_daemon_result import (
     ResourceTypeResult,
 )
-from backend.src.core.yaml_config_loader import DaemonConfig
+from backend.src.core.app_context import DaemonConfig
 from backend.src.daemon.readers.abstract_reader import AbstractReader
 from backend.src.daemon.runners.abstract_runner import AbstractRunner
 from backend.src.daemon.writers.abstract_writer import AbstractWriter

@@ -6,7 +6,7 @@ from unittest.mock import patch, MagicMock
 import pytest
 
 from backend.src.core.settings import settings
-from backend.src.core.yaml_config_loader import config
+from backend.src.core.yaml_config_loader import app_config
 from backend.src.services.carbon_service.impact_framework.models.cloud_metadata import CloudMetadata
 
 
@@ -36,14 +36,14 @@ async def test_run_engine_success(mock_resolve, api_client):
     assert response.status_code == 200
     assert isinstance(response.json(), list)
     virtual_machine = mock_service.run_engine.call_args.args[0][0]
-    assert virtual_machine.provider == config.carmen_api.provider
+    assert virtual_machine.provider == app_config.carmen_api.provider
     assert "cpu/thermal-design-power" in CloudMetadata.fill_inputs(virtual_machine, 0)
 
 
 @pytest.mark.asyncio
 @patch("backend.src.api.endpoints.hw.ioc_util.resolve")
 async def test_run_engine_requires_provider(mock_resolve, api_client, monkeypatch):
-    monkeypatch.setattr(config.carmen_api, "provider", None)
+    monkeypatch.setattr(app_config.carmen_api, "provider", None)
 
     response = api_client.get(
         f"{settings.FASTAPI.API_STR}/hardware/run-engine-hardware/",

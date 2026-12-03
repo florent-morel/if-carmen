@@ -90,7 +90,7 @@ MODELS_CPU_CORES_UTILIZED = "cpu-cores-utilized"
 MODELS_CPU_TDP = "cpu-tdp"
 MODELS_MEMORY_AVAIL = "memory-available"
 
-# TODO|CODE|vNext|18: To be cleaned up. Do we really need singular and plural versions of these constants?
+# TODO|CODE|vNext|1: To be cleaned up. Do we really need singular and plural versions of these constants?
 IF_INPUT_INPUT_PARAMETER = "input-parameter"
 IF_INPUT_INPUT_PARAMETERS = "input-parameters"
 IF_INPUT_OUTPUT_PARAMETER = "output-parameter"

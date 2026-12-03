@@ -8,7 +8,7 @@ import csv
 import re
 import logging
 
-from backend.src.core.yaml_config_loader import DaemonConfig
+from backend.src.core.app_context import DaemonConfig
 from backend.src.schemas.virtual_machine import VirtualMachine
 from backend.src.schemas.storage_resource import StorageResource
 from backend.src.schemas.misc_services_resource import MiscServicesResource

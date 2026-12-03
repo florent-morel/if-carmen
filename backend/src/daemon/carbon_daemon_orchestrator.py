@@ -26,9 +26,9 @@ from backend.src.common.constants import (
 from backend.src.common.carmen_exception import CarmenException, DataFetchError
 from backend.src.common.errors import ErrorCode
 
-from backend.src.core.yaml_config_loader import config
+from backend.src.core.yaml_config_loader import app_config
 from backend.src.core.registrar import register_models
-from backend.src.core.yaml_config_loader import DaemonConfig
+from backend.src.core.app_context import DaemonConfig
 from backend.src.schemas.resource import Resource
 from backend.src.daemon.carbon_daemon_result import (
     CarbonDaemonResult,
@@ -69,7 +69,7 @@ Options:
   --carmen-config-filepath PATH
       Path to main daemon config YAML.
       Env fallback: CARMEN_CONFIG_FILEPATH
-      Default: etc/config/config.yaml
+      Default: etc/config/app_config.yaml
 
   --carmen-provider-config-filepath PATH
       Path to provider config directory.
@@ -83,7 +83,7 @@ Options:
 
 Examples:
     uv run python -m backend.src.daemon.carbon_daemon_orchestrator
-    uv run python -m backend.src.daemon.carbon_daemon_orchestrator --carmen-config-filepath etc/config/config.yaml
+    uv run python -m backend.src.daemon.carbon_daemon_orchestrator --carmen-config-filepath etc/config/app_config.yaml
 """
     print(help_message)
 
@@ -247,18 +247,18 @@ class CarbonDaemonOrchestrator:
                 for processor in list_resource_processors:
                     processor.execution_date = self.date
                 self.list_input_file = []
-                logger.debug(f"input_path: {self.config.source.input_path}")
-                input_path = self.config.source.input_path
+                logger.debug(f"input_path: {self.app_config.source.input_path}")
+                input_path = self.app_config.source.input_path
                 self.list_input_file = self.load_input_files(input_path)
 
-                logger.debug(f"output_path: {self.config.output.output_path}")
-                if self.config.output.output_file_name:
-                    output_file_name = f"{self.config.output.output_file_name}.csv"
+                logger.debug(f"output_path: {self.app_config.output.output_path}")
+                if self.app_config.output.output_file_name:
+                    output_file_name = f"{self.app_config.output.output_file_name}.csv"
                 else:
                     # No file name found in config, fallback to CO2_date.csv
                     output_file_name = f"CO2_{self.date}.csv"
                 self.output_file: str = os.path.join(
-                    str(self.config.output.output_path), output_file_name
+                    str(self.app_config.output.output_path), output_file_name
                 )
 
                 logger.info("Carmen Daemon initialized")
@@ -522,7 +522,7 @@ class CarbonDaemonOrchestrator:
         """
         vm_dict_result = dict_resource_results.get(ResourceType.VIRTUAL_MACHINE)
         storage_dict_result = dict_resource_results.get(ResourceType.STORAGE)
-        misc_defaults = config.carbon_values_config.default_misc_services_constants
+        misc_defaults = app_config.carbon_values_app_config.default_misc_services_constants
 
         if vm_dict_result:
             compute_cost = vm_dict_result.total_cost
@@ -667,7 +667,7 @@ class CarbonDaemonOrchestrator:
         if self.carbon_daemon_result.success:
             # Carbon daemon run was succesful, write report output file.
             logger.debug("Carbon daemon run was succesful, write report output file.")
-            os.makedirs(str(self.config.output.output_path), exist_ok=True)
+            os.makedirs(str(self.app_config.output.output_path), exist_ok=True)
             with open(self.output_file, "w", newline="") as report_csv_file:
                 fieldnames = AbstractWriter.get_report_headers()
                 dict_writer = csv.DictWriter(report_csv_file, fieldnames=fieldnames)
@@ -733,9 +733,9 @@ def main() -> None:
             return
 
         logger.info(CARMEN_LOGO)
-        list_resource_processors = config.carmen_daemon.orchestrator.list_processors
+        list_resource_processors = app_config.carmen_daemon.orchestrator.list_processors
         daemon = CarbonDaemonOrchestrator(
-            daemon_config=config.carmen_daemon,
+            daemon_config=app_config.carmen_daemon,
             list_resource_processors=list_resource_processors,
         )
 

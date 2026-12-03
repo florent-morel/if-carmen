@@ -4,7 +4,7 @@ This module contains helper functions for the daemon, including VM creation and 
 
 import re
 
-from backend.src.core.yaml_config_loader import config
+from backend.src.core.yaml_config_loader import app_config
 from backend.src.schemas.virtual_machine import VirtualMachine
 from backend.src.utils.helpers import (
     get_ci_for_region,
@@ -60,7 +60,7 @@ def create_vm(row: dict[str, str], vm_id: str) -> VirtualMachine:
     """
     region = get_row_data(row, SOURCE_REGION, UNKNOWN)
     provider = get_row_data(row, SOURCE_PROVIDER, UNKNOWN)
-    provider_config = config.provider_configs.get(provider)
+    provider_config = app_config.provider_configs.get(provider)
     return VirtualMachine(
         id=vm_id,
         name=get_row_data(row, SOURCE_RESOURCE_NAME, ""),
@@ -73,6 +73,6 @@ def create_vm(row: dict[str, str], vm_id: str) -> VirtualMachine:
         pue=(
             provider_config.get_pue()
             if provider_config
-            else config.carbon_values_config.default_pue
+            else app_config.carbon_values_config.default_pue
         ),
     )

@@ -28,7 +28,7 @@ from backend.src.services.carbon_service.impact_framework.service.if_storage_ser
 
 from backend.src.daemon.carbon_daemon_result import ResourceTypeResult
 import logging
-from backend.src.core.yaml_config_loader import config
+from backend.src.core.yaml_config_loader import app_config
 
 logger = logging.getLogger(__name__)
 
@@ -112,12 +112,13 @@ class TestCarbonDaemonOrchestratorStorage(unittest.TestCase):
 
         logger.info(f"Mock processor: {mock_processor}")
         logger.info(f"Mock config: {self.mock_config}")
-        logger.info(f"config input path: {config.carmen_daemon.input_path}")
-        logger.info(f"config output path: {config.carmen_daemon.output_path}")
+        logger.info(f"config input path: {app_config.carmen_daemon.input_path}")
+        logger.info(f"config output path: {app_config.carmen_daemon.output_path}")
 
-        self.mock_config.output.output_path = config.carmen_daemon.output_path
+        self.mock_config.output.output_path = app_config.carmen_daemon.output_path
 
-        orchestrator = CarbonDaemonOrchestrator(self.mock_config, [mock_processor])
+        orchestrator = CarbonDaemonOrchestrator(
+            self.mock_config, [mock_processor])
 
         carbonDaemonResult = orchestrator.orchestrate_carbon_daemon()
         logger.info(f"Result: {carbonDaemonResult.dict_resource_result}")
@@ -142,9 +143,12 @@ class TestCarbonDaemonOrchestratorStorage(unittest.TestCase):
             32.0 * 3 * 160 * HOURLY_INTERVAL_SECONDS / EXPECTED_LIFESPAN
         )
         for result in (resultStorageResource, resultStorage, carbonDaemonResult):
-            self.assertAlmostEqual(result.total_energy_consumed, expected_energy, places=12)
-            self.assertAlmostEqual(result.total_carbon_operational, expected_operational, places=12)
-            self.assertAlmostEqual(result.total_carbon_embodied, expected_embodied, places=12)
+            self.assertAlmostEqual(
+                result.total_energy_consumed, expected_energy, places=12)
+            self.assertAlmostEqual(
+                result.total_carbon_operational, expected_operational, places=12)
+            self.assertAlmostEqual(
+                result.total_carbon_embodied, expected_embodied, places=12)
             self.assertAlmostEqual(
                 result.total_carbon_emitted,
                 expected_operational + expected_embodied,
@@ -196,7 +200,8 @@ class TestCarbonDaemonOrchestratorStorage(unittest.TestCase):
         Test daemon execution when reader raises an exception.
         """
         mock_reader = MagicMock()
-        mock_reader.read.side_effect = CarmenException(ErrorCode.UNKNOWN_ERROR, "Reader failed")
+        mock_reader.read.side_effect = CarmenException(
+            ErrorCode.UNKNOWN_ERROR, "Reader failed")
 
         mock_ioc_util_resolve.return_value = IFStorageService(DAILY_SECONDS)
 
@@ -205,12 +210,14 @@ class TestCarbonDaemonOrchestratorStorage(unittest.TestCase):
 
         mock_processor = MagicMock()
         mock_processor.resource_type = ResourceType.STORAGE
-        mock_processor.read.side_effect = CarmenException(ErrorCode.UNKNOWN_ERROR, "Reader failed")
+        mock_processor.read.side_effect = CarmenException(
+            ErrorCode.UNKNOWN_ERROR, "Reader failed")
         mock_processor.run.return_value = None
 
         logger.info(f"Mock processor: {mock_processor}")
 
-        orchestrator = CarbonDaemonOrchestrator(self.mock_config, [mock_processor])
+        orchestrator = CarbonDaemonOrchestrator(
+            self.mock_config, [mock_processor])
         mock_write_report.return_value = None
 
         carbonDaemonResult = orchestrator.orchestrate_carbon_daemon()
@@ -226,7 +233,8 @@ class TestCarbonDaemonOrchestratorStorage(unittest.TestCase):
         logger.info(f"list_exceptions: {carbonDaemonResult.list_exceptions}")
 
         for exception in carbonDaemonResult.list_exceptions:
-            logger.info(f"Exception: {exception.error_code}, \n details: {exception.formatted_string}")
+            logger.info(f"Exception: {exception.error_code}, \n details: {
+                        exception.formatted_string}")
             if exception.error_code == ErrorCode.UNKNOWN_ERROR:
                 self.assertIn(
                     "Unexpected error reading file", exception.details

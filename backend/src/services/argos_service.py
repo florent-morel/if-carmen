@@ -28,7 +28,7 @@ from backend.src.schemas.pod import Pod
 from backend.src.common.errors import ErrorCode
 from backend.src.common.carmen_exception import DataFetchError
 from backend.src.crud.prometheus_query_builder import PromQBuilder
-from backend.src.core.yaml_config_loader import config
+from backend.src.core.yaml_config_loader import app_config
 from backend.src.core.settings import settings
 
 
@@ -47,10 +47,10 @@ class ArgosService:
     """
 
     def __init__(self) -> None:
-        self.external_labels = config.carmen_api.external_labels
-        provider = config.carmen_api.provider if config.carmen_api else None
-        self.provider_config = config.provider_configs.get(provider or "")
-        self.labels = config.carmen_api.labels
+        self.external_labels = app_config.carmen_api.external_labels
+        provider = app_config.carmen_api.provider if app_config.carmen_api else None
+        self.provider_config = app_config.provider_configs.get(provider or "")
+        self.labels = app_config.carmen_api.labels
         self.resource_label_value = lambda resources: (
             "|".join(resources) if resources else ".*"
         )
@@ -154,7 +154,8 @@ class ArgosService:
             (
                 lambda applications, clusters, namespaces: (
                     f"({self.cpu_used_cores()(applications, clusters, namespaces)}) / "
-                    f"({self.resource_query('cpu')(applications, clusters, namespaces)})"
+                    f"({self.resource_query('cpu')(
+                        applications, clusters, namespaces)})"
                 ),
                 HardwareConsumptionType.CPU_UTIL,
             ),
@@ -166,7 +167,8 @@ class ArgosService:
 
         # commented out for now, as it is not viewed as expected in the UI. Now, it is similar to the grafana graphs
         # interval_end = subtract_last_time_point(interval_end, sampling_rate)
-        desired_timestamps = get_timestamps(interval_start, interval_end, sampling_rate)
+        desired_timestamps = get_timestamps(
+            interval_start, interval_end, sampling_rate)
         clusters = group_clusters_by_level(
             clusters, settings.THANOS.CLUSTER_GROUPING_LEVEL
         )
@@ -200,7 +202,8 @@ class ArgosService:
                 )
 
         logger.info(
-            "Data retrieval completed in %d seconds.", round(time.time() - start_time)
+            "Data retrieval completed in %d seconds.", round(
+                time.time() - start_time)
         )
 
         # Filter out pods that do not report at least one hardware metric data
@@ -271,13 +274,14 @@ class ArgosService:
                     namespace=namespace,
                     name=pod,
                     carbon_intensity=carbon_intensity,
-                    pue=self.provider_config.get_pue()
+                    pue=self.provider_app_config.get_pue()
                     if self.provider_config
-                    else config.carbon_values_config.default_pue,
+                    else app_config.carbon_values_app_config.default_pue,
                     time_points=desired_timestamps,
                 ),
             )
-            values_list = [float(value[1]) for _, value in enumerate(data["values"])]
+            values_list = [float(value[1])
+                           for _, value in enumerate(data["values"])]
             time_points = [value[0] for _, value in enumerate(data["values"])]
 
             if len(time_points) < len(desired_timestamps):

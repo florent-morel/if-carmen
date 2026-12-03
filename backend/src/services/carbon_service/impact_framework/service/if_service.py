@@ -17,7 +17,7 @@ from jinja2 import exceptions
 from backend.src.common.constants import DAILY_SECONDS, IF_FILES_DIR
 from backend.src.common.carmen_exception import CarmenException
 from backend.src.common.errors import ErrorCode
-from backend.src.core.yaml_config_loader import config
+from backend.src.core.yaml_config_loader import app_config
 from backend.src.schemas.pod import Pod
 from backend.src.schemas.resource import Resource, ResourceType
 from backend.src.schemas.compute_resource import ComputeResource

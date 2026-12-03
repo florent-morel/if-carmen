@@ -7,7 +7,7 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 from collections import Counter
 
-from backend.src.core.yaml_config_loader import DaemonConfig, config
+from backend.src.core.app_context import DaemonConfig, config
 from backend.src.schemas.resource import Resource
 
 logger = logging.getLogger(__name__)

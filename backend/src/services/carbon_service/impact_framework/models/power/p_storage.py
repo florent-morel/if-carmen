@@ -15,7 +15,7 @@ from backend.src.services.carbon_service.impact_framework.models.model_utilities
 from backend.src.core.settings.providers.abstract_provider_config import (
     AbstractProviderConfig,
 )
-from backend.src.core.yaml_config_loader import config
+from backend.src.core.yaml_config_loader import app_config
 
 logger = logging.getLogger(__name__)
 

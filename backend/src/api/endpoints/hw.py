@@ -13,7 +13,7 @@ from backend.src.services.carbon_service.carbon_service import CarbonService
 from backend.src.utils import ioc_util
 from backend.src.utils.helpers import get_ci_for_region, validate_query_parameters
 from backend.src.schemas.compute_resource import ComputeResource
-from backend.src.core.yaml_config_loader import config
+from backend.src.core.yaml_config_loader import app_config
 
 router = APIRouter()
 
@@ -91,7 +91,7 @@ async def run_engine_for_selected_hardware(
             detail="CPU load and storage size arrays must have the same length.",
         )
 
-    provider = config.carmen_api.provider if config.carmen_api else None
+    provider = app_config.carmen_api.provider if app_config.carmen_api else None
     if not provider:
         raise HTTPException(
             status_code=400,

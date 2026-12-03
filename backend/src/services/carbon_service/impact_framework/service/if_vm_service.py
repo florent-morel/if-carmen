@@ -7,7 +7,7 @@ import concurrent
 import logging
 from abc import ABC
 
-from backend.src.core.yaml_config_loader import config
+from backend.src.core.yaml_config_loader import app_config
 from backend.src.services.carbon_service.impact_framework.models.cloud_metadata import (
     CloudMetadata,
 )

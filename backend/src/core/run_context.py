@@ -14,5 +14,3 @@ class RunContext():
     """
     app_context: AppContext | None = None
     run_config: RunConfig | None = None
-
-

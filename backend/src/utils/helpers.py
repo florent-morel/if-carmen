@@ -414,11 +414,11 @@ def get_execution_date() -> str:
 def get_ci_for_region(region: str | None) -> float:
     """Return the grid carbon intensity for a cloud region, or the configured default."""
     # Deferred import avoids a circular import with core._app_settings -> utils.helpers.read_file.
-    from backend.src.core.yaml_config_loader import config
+    from backend.src.core.yaml_config_loader import app_config
 
-    ci_config = config.carbon_values_config
+    ci_config = app_config.carbon_values_config
     default_ci = ci_config.default_carbon_intensity
-    for provider_config in config.provider_configs.values():
+    for provider_config in app_config.provider_configs.values():
         provider_regions = provider_config.regions
         if provider_regions and region in provider_regions:
             country = provider_regions[region]

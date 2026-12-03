@@ -6,7 +6,7 @@ import csv
 from backend.src.daemon.processors.abstract_processor import (
     AbstractProcessor,
 )
-from backend.src.core.yaml_config_loader import DaemonConfig
+from backend.src.core.app_context import DaemonConfig
 
 from backend.src.daemon.readers.reader_misc_services import Reader_Misc_Services
 from backend.src.daemon.runners.runner_misc_services import Runner_Misc_Services

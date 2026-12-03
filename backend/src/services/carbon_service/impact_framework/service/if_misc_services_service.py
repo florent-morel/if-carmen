@@ -5,7 +5,7 @@ import concurrent
 import logging
 from typing import List
 
-from backend.src.core.yaml_config_loader import config
+from backend.src.core.yaml_config_loader import app_config
 from backend.src.common.constants import DAILY_SECONDS
 from backend.src.schemas.resource import Resource, ResourceType
 from backend.src.schemas.misc_services_resource import MiscServicesResource
