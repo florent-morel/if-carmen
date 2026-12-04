@@ -231,7 +231,7 @@ def load_and_validate_config() -> AppConfig:
 
 
 try:
-    config = load_and_validate_config()
+    app_config = load_and_validate_config()
     logger.debug(
         "configuration loaded successfully from: %s",
         settings.CARMEN_MAIN_CONFIG_FILEPATH,

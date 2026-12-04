@@ -7,7 +7,8 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 from collections import Counter
 
-from backend.src.core.app_context import DaemonConfig, config
+from backend.src.core.app_context import DaemonConfig
+from backend.src.core.yaml_config_loader import app_config
 from backend.src.schemas.resource import Resource
 
 logger = logging.getLogger(__name__)
@@ -29,7 +30,7 @@ class AbstractReader(ABC):
         self.dict_log_info: dict[str, int | float] = {}
         self.known_regions: set[str] = {
             region
-            for pc in config.provider_configs.values()
+            for pc in app_config.provider_configs.values()
             if pc.regions
             for region in pc.regions
         }
@@ -80,7 +81,7 @@ class AbstractReader(ABC):
         """
         If provider coming from csv input file, store it to log it afterwards.
         """
-        if provider_csv not in config.provider_configs:
+        if provider_csv not in app_config.provider_configs:
             logger.warning(f"Provider __{provider_csv}__ is not in the provider_configs list, adding it to unknown_providers.")
             self.unknown_providers[provider_csv] += 1
 
