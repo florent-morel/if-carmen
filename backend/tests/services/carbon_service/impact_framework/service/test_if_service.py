@@ -93,7 +93,7 @@ class TestIFService(unittest.TestCase):
                 "backend.src.services.carbon_service.impact_framework.service.if_service._RUN_ID",
                 "run123",
             ), patch(
-                "backend.src.services.carbon_service.impact_framework.service.if_service.config.impact_framework.generated_dir",
+                "backend.src.services.carbon_service.impact_framework.service.if_service.app_config.impact_framework.generated_dir",
                 tmp_dir,
             ):
                 os.environ.pop("CARMEN_IF_ARTIFACT_DIR", None)
@@ -123,7 +123,7 @@ class TestIFService(unittest.TestCase):
             with patch.dict(
                 os.environ, {"CARMEN_IF_ARTIFACT_DIR": env_dir}, clear=False
             ), patch(
-                "backend.src.services.carbon_service.impact_framework.service.if_service.config.impact_framework.generated_dir",
+                "backend.src.services.carbon_service.impact_framework.service.if_service.app_config.impact_framework.generated_dir",
                 cfg_dir,
             ):
                 service = _StorageIFService("sum", 3600)

@@ -87,7 +87,7 @@ class IFService(ABC, CarbonService):
             if not env_artifact_dir.endswith("impact_framework/generated"):
                 artifact_dir = Path(env_artifact_dir) / "impact_framework" / "generated"
         else:
-            generated_dir = config.impact_framework.generated_dir
+            generated_dir = app_config.impact_framework.generated_dir
             base_dir = (
                 Path(generated_dir) / "impact_framework" / "generated"
                 if generated_dir
@@ -107,7 +107,7 @@ class IFService(ABC, CarbonService):
         self.data["aggregation_type"] = aggregation_type
         self.data["duration"] = duration
         self.data["device_emissions_embodied"] = (
-            config.carbon_values_config.default_device_emissions_embodied
+            app_config.carbon_values_config.default_device_emissions_embodied
         )
 
     def write_if_input(self, data, file_id: int):

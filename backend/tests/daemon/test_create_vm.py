@@ -75,7 +75,7 @@ class TestCreateVmVcpuCount(unittest.TestCase):
         return row
 
     @patch("backend.src.daemon.readers.helpers.virtual_machine_helpers.get_ci_for_region")
-    @patch("backend.src.daemon.readers.helpers.virtual_machine_helpers.config")
+    @patch("backend.src.daemon.readers.helpers.virtual_machine_helpers.app_config")
     def test_vcpu_count_populated_from_input_csv_column(self, mock_config, mock_ci):
         mock_config.provider_configs.get.return_value = MagicMock(get_pue=lambda: 1.2)
         mock_ci.return_value = 200.0
@@ -88,7 +88,7 @@ class TestCreateVmVcpuCount(unittest.TestCase):
         mock_ci.assert_called_once_with("eastus")
 
     @patch("backend.src.daemon.readers.helpers.virtual_machine_helpers.get_ci_for_region")
-    @patch("backend.src.daemon.readers.helpers.virtual_machine_helpers.config")
+    @patch("backend.src.daemon.readers.helpers.virtual_machine_helpers.app_config")
     def test_vcpu_count_is_none_when_column_absent(self, mock_config, mock_ci):
         mock_config.provider_configs.get.return_value = MagicMock(get_pue=lambda: 1.2)
         mock_ci.return_value = 200.0
@@ -99,7 +99,7 @@ class TestCreateVmVcpuCount(unittest.TestCase):
         self.assertIsNone(vm.vcpu_count)
 
     @patch("backend.src.daemon.readers.helpers.virtual_machine_helpers.get_ci_for_region")
-    @patch("backend.src.daemon.readers.helpers.virtual_machine_helpers.config")
+    @patch("backend.src.daemon.readers.helpers.virtual_machine_helpers.app_config")
     def test_vcpu_count_is_none_for_dash_value(self, mock_config, mock_ci):
         mock_config.provider_configs.get.return_value = MagicMock(get_pue=lambda: 1.2)
         mock_ci.return_value = 200.0
@@ -110,7 +110,7 @@ class TestCreateVmVcpuCount(unittest.TestCase):
         self.assertIsNone(vm.vcpu_count)
 
     @patch("backend.src.daemon.readers.helpers.virtual_machine_helpers.get_ci_for_region")
-    @patch("backend.src.daemon.readers.helpers.virtual_machine_helpers.config")
+    @patch("backend.src.daemon.readers.helpers.virtual_machine_helpers.app_config")
     def test_vcpu_count_handles_float_string(self, mock_config, mock_ci):
         """CSV may store integers as floats e.g. '4.0'; int(float('4.0')) == 4."""
         mock_config.provider_configs.get.return_value = MagicMock(get_pue=lambda: 1.2)

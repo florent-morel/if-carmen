@@ -50,7 +50,7 @@ def test_populate_misc_services_ratios_once_for_all_resources(
         MiscServicesResource(id="service-1", time_points=["day-1", "day-2"]),
         MiscServicesResource(id="service-2", time_points=["day-1"]),
     ]
-    with patch("backend.src.daemon.carbon_daemon_orchestrator.config") as mock_config:
+    with patch("backend.src.daemon.carbon_daemon_orchestrator.app_config") as mock_config:
         mock_config.carbon_values_config.default_misc_services_constants = defaults
         with caplog.at_level(logging.DEBUG):
             CarbonDaemonOrchestrator.__new__(
@@ -108,7 +108,7 @@ def test_populate_misc_services_rejects_zero_measured_cost(result_type):
     )
     resource = MiscServicesResource(id="service-1", time_points=["day-1"])
 
-    with patch("backend.src.daemon.carbon_daemon_orchestrator.config") as mock_config:
+    with patch("backend.src.daemon.carbon_daemon_orchestrator.app_config") as mock_config:
         mock_config.carbon_values_config.default_misc_services_constants = defaults
         with pytest.raises(
             ValueError, match="require nonzero compute and storage costs"

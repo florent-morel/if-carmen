@@ -53,7 +53,7 @@ class IFVMService(IFService, ABC):
         """
         Runs the IF model and returns the VMs with their computed energy and CO2 values.
         """
-        all_chunks = self._chunk_by_provider(vms, config.impact_framework.chunk_size_vm)
+        all_chunks = self._chunk_by_provider(vms, app_config.impact_framework.chunk_size_vm)
 
         def compute_metrics_for_chunk(chunk: list[VirtualMachine], index: int) -> None:
             self.run_if(chunk, file_id=index)
@@ -74,7 +74,7 @@ class IFVMService(IFService, ABC):
         CloudMetadata is not an IF plugin and is not registered here; it populates
         VM inputs in Python via fill_inputs before the IF pipeline runs.
         """
-        provider_config = config.provider_configs.get(provider)
+        provider_config = app_config.provider_configs.get(provider)
         super().get_models_info(data, provider)
         if "p-cpu" in data["hardware_models"]:
             data["hardware_models"]["p-cpu"] = PCpu().__dict__

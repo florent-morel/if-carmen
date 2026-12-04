@@ -53,8 +53,8 @@ class PStorage(ModelUtilities):
             Dict containing storage input in GB and the power coefficient based on storage type
         """
         global_ratios = (
-            config.carbon_values_config.storage_electricity_ratios or {}
-            if config.carbon_values_config
+            app_config.carbon_values_config.storage_electricity_ratios or {}
+            if app_config.carbon_values_config
             else {}
         )
         provider_ratios = (

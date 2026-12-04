@@ -43,8 +43,8 @@ class IFMiscServicesService(IFService):
         """
         # Divide into chunks
         chunks = [
-            misc_services_resources[x: x + config.impact_framework.chunk_size_misc_services]
-            for x in range(0, len(misc_services_resources), config.impact_framework.chunk_size_misc_services)
+            misc_services_resources[x: x + app_config.impact_framework.chunk_size_misc_services]
+            for x in range(0, len(misc_services_resources), app_config.impact_framework.chunk_size_misc_services)
         ]
 
         def compute_metrics_for_chunk(chunk, index):

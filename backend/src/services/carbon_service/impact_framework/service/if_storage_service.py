@@ -71,7 +71,7 @@ class IFStorageService(IFService):
             hdd_count,
         )
 
-        all_chunks = self._chunk_by_provider(storage_resources, config.impact_framework.chunk_size_storage)
+        all_chunks = self._chunk_by_provider(storage_resources, app_config.impact_framework.chunk_size_storage)
 
         def compute_metrics_for_chunk(chunk, index):
             """Process a chunk of storage resources."""
@@ -128,7 +128,7 @@ class IFStorageService(IFService):
         """
         Load storage-specific models
         """
-        provider_config = config.provider_configs.get(provider)
+        provider_config = app_config.provider_configs.get(provider)
         super().get_models_info(data, provider)
 
         if "p-storage" in data["hardware_models"]:
@@ -144,7 +144,7 @@ class IFStorageService(IFService):
         so fill_inputs can access provider_config.
         """
         provider = (resources[0].provider if resources else None) or ""
-        provider_config = config.provider_configs.get(provider)
+        provider_config = app_config.provider_configs.get(provider)
         self.get_models_info(data, provider)
         models = (PStorage(provider_config), EStorage(), MStorage(provider_config))
         data["resources"] = {

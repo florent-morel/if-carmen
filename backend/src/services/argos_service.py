@@ -274,9 +274,9 @@ class ArgosService:
                     namespace=namespace,
                     name=pod,
                     carbon_intensity=carbon_intensity,
-                    pue=self.provider_app_config.get_pue()
+                    pue=self.provider_config.get_pue()
                     if self.provider_config
-                    else app_config.carbon_values_app_config.default_pue,
+                    else app_config.carbon_values_config.default_pue,
                     time_points=desired_timestamps,
                 ),
             )

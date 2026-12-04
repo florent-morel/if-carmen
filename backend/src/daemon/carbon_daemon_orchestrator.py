@@ -247,18 +247,18 @@ class CarbonDaemonOrchestrator:
                 for processor in list_resource_processors:
                     processor.execution_date = self.date
                 self.list_input_file = []
-                logger.debug(f"input_path: {self.app_config.source.input_path}")
-                input_path = self.app_config.source.input_path
+                logger.debug(f"input_path: {self.config.source.input_path}")
+                input_path = self.config.source.input_path
                 self.list_input_file = self.load_input_files(input_path)
 
-                logger.debug(f"output_path: {self.app_config.output.output_path}")
-                if self.app_config.output.output_file_name:
-                    output_file_name = f"{self.app_config.output.output_file_name}.csv"
+                logger.debug(f"output_path: {self.config.output.output_path}")
+                if self.config.output.output_file_name:
+                    output_file_name = f"{self.config.output.output_file_name}.csv"
                 else:
                     # No file name found in config, fallback to CO2_date.csv
                     output_file_name = f"CO2_{self.date}.csv"
                 self.output_file: str = os.path.join(
-                    str(self.app_config.output.output_path), output_file_name
+                    str(self.config.output.output_path), output_file_name
                 )
 
                 logger.info("Carmen Daemon initialized")
@@ -522,7 +522,7 @@ class CarbonDaemonOrchestrator:
         """
         vm_dict_result = dict_resource_results.get(ResourceType.VIRTUAL_MACHINE)
         storage_dict_result = dict_resource_results.get(ResourceType.STORAGE)
-        misc_defaults = app_config.carbon_values_app_config.default_misc_services_constants
+        misc_defaults = app_config.carbon_values_config.default_misc_services_constants
 
         if vm_dict_result:
             compute_cost = vm_dict_result.total_cost
@@ -667,7 +667,7 @@ class CarbonDaemonOrchestrator:
         if self.carbon_daemon_result.success:
             # Carbon daemon run was succesful, write report output file.
             logger.debug("Carbon daemon run was succesful, write report output file.")
-            os.makedirs(str(self.app_config.output.output_path), exist_ok=True)
+            os.makedirs(str(self.config.output.output_path), exist_ok=True)
             with open(self.output_file, "w", newline="") as report_csv_file:
                 fieldnames = AbstractWriter.get_report_headers()
                 dict_writer = csv.DictWriter(report_csv_file, fieldnames=fieldnames)
