@@ -3,7 +3,14 @@ from __future__ import annotations
 import logging
 from typing import Literal
 from pathlib import Path
-from backend.src.common.constants import IF_FILES_DIR
+from backend.src.common.constants import (
+    OUTPUT_ROOT_DIR,
+    OUTPUT_RUN_DIR_NAME_TEMPLATE,
+    OUTPUT_RUN_LOG_FILENAME,
+    OUTPUT_CONFIG_FILES_DIR,
+    OUTPUT_IF_FILES_DIR,
+    OUTPUT_REPORT_DIR,
+)
 from pydantic import model_validator, ValidationError
 from pydantic_settings import BaseSettings
 from pydantic import model_validator, ValidationError
@@ -60,12 +67,53 @@ class OutputConfig(BaseSettings):
     Configuration for the Carbon Engine daemon output.
 
     """
-    output_path: str | None = None
-    output_run_dir_template: str | None = None
-    run_stats_filename: str | None = None # TODO vNext: implement.
-    run_logs_filename: str | None = None
-    run_config_dirname: str | None = None
+    root_output_dir: str | None = None
+    run_dir_name_template: str | None = None
+    run_stats_file: str | None = None # TODO vNext: implement.
+    run_logs_file_name: str | None = None
+    # TODO: we should probably move this in the Run context
+    run_logs_file: str | None = None
+    run_config_dir: str | None = None
+    if_config_dir: str | None = None
     output_file_name: str | None = None
+
+    @model_validator(mode="after")
+    def validate_output_configuration(self) -> OutputConfig:
+        """
+        Validate daemon configuration parameters.
+
+        Returns:
+            The validated model.
+
+        Raises:
+            MissingParametersError: If required parameters are missing.
+        """
+
+        # Output configuration validation
+        if self.root_output_dir is None:
+            logger.debug(
+                "No directory provided for Carmen output."
+                " Defaulting to %s.", Path(OUTPUT_ROOT_DIR)
+            )
+            self.root_output_dir = Path(OUTPUT_ROOT_DIR)
+
+        # Run dir template
+        if self.run_dir_name_template is None:
+            self.run_dir_name_template = OUTPUT_RUN_DIR_NAME_TEMPLATE
+
+        # Log file name
+        if self.run_logs_file_name is None:
+            self.run_logs_file_name = OUTPUT_RUN_LOG_FILENAME
+
+        # Impact Framework dir validation
+        if not self.if_config_dir:
+            logger.debug(
+                "No directory provided for Impact Framework generated files."
+                " Defaulting to %s.", Path(OUTPUT_IF_FILES_DIR)
+            )
+            self.if_config_dir = Path(OUTPUT_IF_FILES_DIR)
+
+        return self
 
 
 class DaemonConfig(BaseSettings):
@@ -99,26 +147,6 @@ class DaemonConfig(BaseSettings):
             raise MissingParametersError(
                 ErrorCode.CONFIG_MISSING_PARAMETERS,
                 ["input_path"],
-            )
-        return self
-
-    @model_validator(mode="after")
-    def validate_output_configuration(self) -> DaemonConfig:
-        """
-        Validate daemon configuration parameters.
-
-        Returns:
-            The validated model.
-
-        Raises:
-            MissingParametersError: If required parameters are missing.
-        """
-
-        # Output configuration validation
-        if self.output.output_path is None:
-            raise MissingParametersError(
-                ErrorCode.CONFIG_MISSING_PARAMETERS,
-                ["output_path"],
             )
         return self
 
@@ -162,7 +190,6 @@ class DaemonConfig(BaseSettings):
 class ImpactFrameworkConfig(BaseSettings):
     """Configuration for Impact Framework generated artifact files."""
 
-    generated_dir: str | None = None
     chunk_size_vm: int | None = None
     chunk_size_storage: int | None = None
     chunk_size_misc_services: int | None = None
@@ -178,13 +205,6 @@ class ImpactFrameworkConfig(BaseSettings):
         Raises:
             ValueError: If required parameters are missing or invalid.
         """
-        if not self.generated_dir:
-            logger.info(
-                "No directory provided for Impact Framework generated files."
-                " Defaulting to %s.", Path(IF_FILES_DIR) / "generated"
-            )
-            self.generated_dir = Path(IF_FILES_DIR) / "generated"
-
         if not self.chunk_size_vm:
             logger.info(
                 "No chunk size provided for VMs Impact Framework call."

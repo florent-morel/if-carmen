@@ -61,18 +61,28 @@ FORMAT_STORAGE_ONE_GIB_PER_HOUR: str = "1 GiB/Hour"
 FORMAT_STORAGE_ONE_PER_MONTH: str = "1/Month"
 MAX_STORAGE_SIZE_GB_WARNING_THRESHOLD: int = 32767
 
-# TODO|CODE|vNext|16: add VM, storage and services chunk size as configurable settings
-
 # TODO|CODE|vNext|17: do this in a cleaner way (project root)
 current_file = Path(__file__)
 project_root = (
     current_file.parent.parent.parent.parent
 )  # backend/tests/conftest.py -> carbon-engine/
-IF_FILES_DIR = os.path.join(
+OUTPUT_ROOT_DIR = os.path.join(project_root, "output")
+OUTPUT_RUN_DIR_NAME_TEMPLATE = '%Y-%m-%dT%Hh-%M'
+OUTPUT_RUN_LOG_FILENAME = "carmen.log"
+OUTPUT_CONFIG_FILES_DIR = os.path.join(
     # os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-    project_root,
-    "etc",
+    OUTPUT_ROOT_DIR,
+    "config",
+)
+OUTPUT_IF_FILES_DIR = os.path.join(
+    # os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    OUTPUT_ROOT_DIR,
     "impact_framework",
+)
+OUTPUT_REPORT_DIR = os.path.join(
+    # os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    OUTPUT_ROOT_DIR,
+    "report",
 )
 
 PLUGIN_PATH = os.path.join(

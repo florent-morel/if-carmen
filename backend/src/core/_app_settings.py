@@ -14,11 +14,13 @@ from typing import Any
 import colorlog
 import urllib3
 from pydantic_settings import BaseSettings
+from backend.src.core.app_context import OutputConfig
 from pydantic import Field, field_validator
 from backend.src.common.enums import LogLevel
 from backend.src.common.errors import ErrorCode
 from backend.src.common.carmen_exception import ConfigValidationError
 from backend.src.utils.helpers import read_file
+from backend.src.core.yaml_config_loader import app_config
 
 logger = logging.getLogger(__name__)
 
@@ -172,7 +174,7 @@ class Settings(BaseSettings):
         )
     )
 
-def configure_logger(validated_settings: Settings) -> None:
+def configure_logger(validated_settings: Settings, outputConfig: OutputConfig) -> None:
     """
     Configures the logger based on the provided settings.
 
@@ -216,32 +218,42 @@ def configure_logger(validated_settings: Settings) -> None:
     console_handler.setFormatter(console_formatter)
     root_logger.addHandler(console_handler)
 
-    if validated_settings.TEST_ENV:
-        # Create logs directory if it doesn't exist
-        log_dir = os.path.join(
-            os.path.dirname(
-                os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-            ),
-            "logs",
-        )
-        os.makedirs(log_dir, exist_ok=True)
+    file_handler = logging.FileHandler(outputConfig.run_logs_file, mode="w")
+    file_formatter = logging.Formatter(log_format, datefmt=date_format)
+    file_handler.setFormatter(file_formatter)
+    root_logger.addHandler(file_handler)
 
-        # Create log file with current date
-        log_file = os.path.join(
-            log_dir, f"carbon_engine_{datetime.now().strftime('%Y-%m-%d_%Hh%M')}.log"
-        )
-        file_handler = logging.FileHandler(log_file, mode="w")
-        file_formatter = logging.Formatter(log_format, datefmt=date_format)
-        file_handler.setFormatter(file_formatter)
-        root_logger.addHandler(file_handler)
-
-        logger.debug("Log file created at: %s", log_file)
+    logger.debug("Log file created at: %s", outputConfig.run_logs_file)
 
     logger.debug("Logger configured with level %s.", validated_settings.LOG_LEVEL.value)
     logger.debug(
         "Application starting with environment: %s",
         "TEST" if validated_settings.TEST_ENV else "PRODUCTION",
     )
+
+
+def generate_run_output_dir(validated_settings: Settings, outputConfig: OutputConfig):
+    """
+    Creates ouput dir with current date for this particular run.
+    """
+    run_dir_name = datetime.now().strftime(outputConfig.run_dir_name_template)
+    root_output_path = outputConfig.root_output_dir
+
+    if validated_settings.TEST_ENV:
+        # For tests only: Put the output of current run in test
+        # related directory instead of standard one
+        root_output_path = os.path.dirname(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+    # Create run directory
+    run_dir = os.path.join(root_output_path, run_dir_name)
+    os.makedirs(run_dir, exist_ok=True)
+
+    log_file = os.path.join(
+        outputConfig.root_output_dir, run_dir_name, outputConfig.run_logs_file_name
+    )
+
+    outputConfig.run_logs_file = log_file
 
 
 @lru_cache
@@ -261,7 +273,9 @@ def get_settings() -> Settings:
     )
     try:
         validated_settings = Settings.model_validate(json_dict)
-        configure_logger(validated_settings)
+        # TODO: how should we access the app config here?
+        generate_run_output_dir(validated_settings, app_config.carmen_daemon.output)
+        configure_logger(validated_settings, app_config.carmen_daemon.output)
         logger.info("Settings validated.")
     except ValueError as e:
         logger.exception("Settings validation failed")
