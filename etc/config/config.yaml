@@ -36,3 +36,19 @@ impact_framework:
   # Files will be stored in $generated_dir/impact_framework/generated
   # Defaults to CARMEN_ROOT/etc/impact_framework/generated when omitted or null.
   generated_dir:
+
+
+# To be migrated here from settings.json:
+# {
+# "UVICORN": {
+#   "HOST": "127.0.0.1",
+#   "PORT": 8000,
+#   "RELOAD": false,
+#   "TIME_OUT": 180
+# },
+# "LOG_LEVEL": "WARNING",
+# "THANOS": {
+#   "CLUSTER_GROUPING_LEVEL": 5
+# }
+# }
+# 

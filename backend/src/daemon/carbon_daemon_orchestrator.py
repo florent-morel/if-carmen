@@ -56,6 +56,7 @@ from backend.src.common.constants import (
 
 
 logger = logging.getLogger(__name__)
+logger.addFilter
 
 
 def _print_cli_help() -> None:

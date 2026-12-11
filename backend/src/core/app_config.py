@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 from typing import Literal
 from pathlib import Path
+from backend.src.common.enums import LogLevel
 from backend.src.common.constants import (
     OUTPUT_ROOT_DIR,
     OUTPUT_RUN_DIR_NAME_TEMPLATE,
@@ -270,9 +271,4 @@ class AppConfig(BaseSettings):
     provider_configs: dict[str, AbstractProviderConfig] = {}
     carbon_values_config: CarbonValuesConfig | None = None
 
-
-class AppContext():
-    """
-    Main Application Context class.
-    """
-    app_config: AppConfig | None = None
+    LOG_LEVEL: LogLevel = LogLevel.INFO

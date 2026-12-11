@@ -70,17 +70,14 @@ OUTPUT_ROOT_DIR = os.path.join(project_root, "output")
 OUTPUT_RUN_DIR_NAME_TEMPLATE = '%Y-%m-%dT%Hh-%M'
 OUTPUT_RUN_LOG_FILENAME = "carmen.log"
 OUTPUT_CONFIG_FILES_DIR = os.path.join(
-    # os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
     OUTPUT_ROOT_DIR,
     "config",
 )
 OUTPUT_IF_FILES_DIR = os.path.join(
-    # os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
     OUTPUT_ROOT_DIR,
     "impact_framework",
 )
 OUTPUT_REPORT_DIR = os.path.join(
-    # os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
     OUTPUT_ROOT_DIR,
     "report",
 )

@@ -242,6 +242,8 @@ def generate_run_output_dir(validated_settings: Settings, outputConfig: OutputCo
     if validated_settings.TEST_ENV:
         # For tests only: Put the output of current run in test
         # related directory instead of standard one
+        # Should be handled by the test framework
+        # instead of putting it in the code.
         root_output_path = os.path.dirname(
             os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
